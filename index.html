@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mani's Food Corner – Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leaf:#12432f; --leaf2:#1d6044; --turmeric:#f2a900; --chilli:#c8321f;
+  --bg:#f7f5ee; --card:#ffffff; --ink:#1c1f1b; --muted:#667066; --line:#e2e0d4;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:Hind,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:90px}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque',Georgia,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+
+/* Hero */
+.hero{background:var(--leaf);color:#fff;padding:36px 20px 56px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--leaf2)}
+.hero-in{max-width:900px;margin:auto;position:relative;z-index:1;display:flex;gap:18px;align-items:center}
+.logo{width:76px;height:76px;border-radius:50%;background:var(--turmeric);color:var(--leaf);display:grid;place-items:center;font-size:38px;flex:none;overflow:hidden;border:3px solid #fff}
+.logo img{width:100%;height:100%;object-fit:cover}
+.hero h1{font-size:clamp(26px,6vw,42px);line-height:1.1;font-weight:800}
+.hero p{margin-top:8px;opacity:.88;max-width:52ch}
+.table-chip{display:inline-block;margin-top:14px;background:var(--turmeric);color:var(--leaf);font-weight:600;padding:5px 14px;border-radius:99px;font-size:15px}
+
+/* Category nav */
+.cats{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin-top:-26px;border-radius:22px 22px 0 0}
+.cats-in{max-width:900px;margin:auto;display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats-in::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.cat.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+
+/* Menu */
+main{max-width:900px;margin:auto;padding:8px 16px}
+.sec h2{font-size:24px;margin:26px 0 12px;color:var(--leaf)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.item{background:var(--card);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:170px;background:linear-gradient(135deg,#f6e3a8,#f2a900);display:grid;place-items:center;font-size:56px;position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.nm h3{font-size:18px;line-height:1.25}
+.dot{flex:none;width:16px;height:16px;border:2px solid;display:grid;place-items:center;margin-top:3px;border-radius:3px}
+.dot::after{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.veg{color:#1f8a3b}.non{color:var(--chilli)}
+.desc{color:var(--muted);font-size:14.5px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.price{font-weight:600;font-size:18px}
+.add{background:var(--leaf);color:#fff;padding:8px 22px;border-radius:10px;font-weight:600}
+.add:active{transform:scale(.96)}
+.qty{display:inline-flex;align-items:center;background:var(--leaf);color:#fff;border-radius:10px;overflow:hidden}
+.qty button{width:38px;height:36px;font-size:20px;color:#fff}
+.qty span{min-width:28px;text-align:center;font-weight:600}
+
+/* Cart bar */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:30;display:none}
+.bar.show{display:block}
+.bar button{width:100%;max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;background:var(--chilli);color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:0 8px 24px rgba(200,50,31,.35)}
+
+/* Drawer */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}
+.ov.show{display:block}
+.drawer{position:fixed;left:0;right:0;bottom:0;max-height:92vh;background:var(--bg);border-radius:22px 22px 0 0;z-index:50;display:none;flex-direction:column;max-width:640px;margin:auto}
+.drawer.show{display:flex;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.drawer.show{animation:none}html{scroll-behavior:auto}}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 8px}
+.d-head h2{font-size:22px;color:var(--leaf)}
+.x{font-size:30px;line-height:1;width:40px;height:40px}
+.d-body{overflow-y:auto;padding:0 20px 12px}
+.ci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ci b{display:block;font-weight:600}
+.ci small{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+label{display:block;font-weight:600;margin:14px 0 4px;font-size:15px}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input:focus,textarea:focus{border-color:var(--leaf2);outline:none}
+.err{color:var(--chilli);font-size:14px;margin-top:4px;min-height:18px}
+.d-foot{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:600;margin-bottom:12px}
+.place{width:100%;background:#25d366;color:#053b1b;font-weight:700;font-size:17px;padding:14px;border-radius:12px}
+.place:disabled{opacity:.5;cursor:not-allowed}
+.clear{display:block;margin:12px auto 0;color:var(--muted);text-decoration:underline;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 16px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="logo" id="logo"></div>
+    <div>
+      <h1 id="rName"></h1>
+      <p id="rDesc"></p>
+      <span class="table-chip" id="tableChip" hidden></span>
+    </div>
+  </div>
+</header>
+
+<nav class="cats"><div class="cats-in" id="cats" aria-label="Menu categories"></div></nav>
+<main id="menu"></main>
+<footer id="foot"></footer>
+
+<div class="bar" id="bar"><button id="openCart" type="button"><span id="barCount"></span><span id="barTotal"></span></button></div>
+<div class="ov" id="ov"></div>
+
+<section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your order">
+  <div class="d-head"><h2>Your order</h2><button class="x" id="closeCart" type="button" aria-label="Close">&times;</button></div>
+  <div class="d-body">
+    <div id="cartList"></div>
+    <div id="tableWrap" hidden>
+      <label for="tableIn">Table number</label>
+      <input id="tableIn" inputmode="numeric" placeholder="e.g. 5">
+    </div>
+    <label for="cName">Your name</label>
+    <input id="cName" autocomplete="name" placeholder="Enter your name">
+    <label for="cNote">Special instructions (optional)</label>
+    <textarea id="cNote" rows="2" placeholder="Less spicy, no onion, extra raita…"></textarea>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <div class="d-foot">
+    <div class="tot"><span>Total</span><span id="grand">₹0</span></div>
+    <button class="place" id="place" type="button">Place order on WhatsApp</button>
+    <button class="clear" id="clear" type="button">Clear cart</button>
+  </div>
+</section>
+
+<script>
+/* ============ EASY CUSTOMIZATION — edit this block only ============ */
+const CONFIG = {
+  name: "Mani's Food Corner",
+  description: "Fresh South Indian breakfast, sizzling starters and our famous dum biryani — cooked to order, served hot at your table.",
+  logoEmoji: "🍛",          // used if logoUrl is empty
+  logoUrl: "",              // e.g. "logo.png"
+  whatsapp: "919025088044", // country code + number, no + or spaces
+  currency: "₹",
+  tagline: "Scan • Order • Enjoy"
+};
+
+// emoji is the fallback if an image fails to load. veg:true = green dot.
+const MENU = [
+ {category:"Breakfast", items:[
+  {name:"Masala Dosa", desc:"Crisp golden dosa stuffed with spiced potato masala, with chutneys and sambar.", price:80, veg:true, emoji:"🥞", img:"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&q=70"},
+  {name:"Idli Sambar (3 pcs)", desc:"Soft steamed idlis served with sambar and coconut chutney.", price:60, veg:true, emoji:"🍚", img:"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&q=70&sat=-10"},
+  {name:"Ghee Pongal", desc:"Creamy rice and moong dal tempered with pepper, cumin and ghee.", price:70, veg:true, emoji:"🥣", img:""},
+  {name:"Poori Masala", desc:"Puffed golden pooris with soft potato masala.", price:75, veg:true, emoji:"🫓", img:""}
+ ]},
+ {category:"Starters", items:[
+  {name:"Paneer Tikka", desc:"Charred cottage cheese cubes marinated in yogurt and spices.", price:180, veg:true, emoji:"🧀", img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&q=70"},
+  {name:"Chicken 65", desc:"Spicy deep-fried chicken with curry leaves and green chilli.", price:210, veg:false, emoji:"🍗", img:"https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?w=600&q=70"},
+  {name:"Gobi Manchurian", desc:"Crispy cauliflower tossed in a tangy Indo-Chinese sauce.", price:150, veg:true, emoji:"🥦", img:""},
+  {name:"Fish Fingers", desc:"Golden crumb-coated fish strips with mint mayo.", price:230, veg:false, emoji:"🐟", img:""}
+ ]},
+ {category:"Main Course", items:[
+  {name:"Paneer Butter Masala", desc:"Soft paneer in a rich tomato-butter gravy.", price:220, veg:true, emoji:"🍲", img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&q=70"},
+  {name:"Butter Chicken", desc:"Tender chicken simmered in a creamy tomato gravy.", price:260, veg:false, emoji:"🍛", img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=70"},
+  {name:"Butter Naan", desc:"Tandoor-baked soft naan brushed with butter.", price:45, veg:true, emoji:"🫓", img:""},
+  {name:"Veg Kurma with Parotta", desc:"Flaky layered parotta with coconut vegetable kurma.", price:110, veg:true, emoji:"🥘", img:""}
+ ]},
+ {category:"Biryani", items:[
+  {name:"Chicken Dum Biryani", desc:"Aromatic basmati layered with marinated chicken, slow-cooked on dum.", price:230, veg:false, emoji:"🍗", img:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=70"},
+  {name:"Mutton Biryani", desc:"Tender mutton and long-grain rice with whole spices.", price:310, veg:false, emoji:"🍖", img:"https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600&q=70"},
+  {name:"Veg Biryani", desc:"Seasonal vegetables and saffron rice with raita.", price:170, veg:true, emoji:"🥕", img:""},
+  {name:"Egg Biryani", desc:"Fragrant biryani rice with masala-coated boiled eggs.", price:180, veg:false, emoji:"🥚", img:""}
+ ]},
+ {category:"Beverages", items:[
+  {name:"Filter Coffee", desc:"Strong South Indian decoction coffee, served hot.", price:30, veg:true, emoji:"☕", img:""},
+  {name:"Masala Chai", desc:"Ginger and cardamom tea simmered with milk.", price:25, veg:true, emoji:"🍵", img:""},
+  {name:"Fresh Lime Soda", desc:"Sweet, salt or mixed — fizzy and refreshing.", price:50, veg:true, emoji:"🍋", img:""},
+  {name:"Mango Lassi", desc:"Thick chilled yogurt drink blended with ripe mango.", price:80, veg:true, emoji:"🥭", img:""}
+ ]},
+ {category:"Desserts", items:[
+  {name:"Gulab Jamun (2 pcs)", desc:"Warm milk dumplings soaked in cardamom syrup.", price:60, veg:true, emoji:"🍡", img:""},
+  {name:"Rasmalai", desc:"Soft paneer discs in chilled saffron milk.", price:90, veg:true, emoji:"🍮", img:""},
+  {name:"Vanilla Ice Cream", desc:"Two scoops of creamy vanilla.", price:70, veg:true, emoji:"🍨", img:""},
+  {name:"Sizzling Brownie", desc:"Hot walnut brownie with ice cream and chocolate sauce.", price:150, veg:true, emoji:"🍫", img:""}
+ ]}
+];
+/* ================= END OF CUSTOMIZATION ================= */
+
+const $ = id => document.getElementById(id);
+const money = n => CONFIG.currency + n.toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CART_KEY = "menu_cart_" + CONFIG.whatsapp;
+
+// Assign ids
+let uid = 0;
+MENU.forEach(c => c.items.forEach(i => i.id = "i" + (++uid)));
+const byId = {}; MENU.forEach(c => c.items.forEach(i => byId[i.id] = i));
+
+// Table number from URL: ?table=5  (also accepts ?t= and ?tbl=)
+const params = new URLSearchParams(location.search);
+let table = (params.get("table") || params.get("t") || params.get("tbl") || "").trim().slice(0, 10);
+
+// Cart state — always start fresh on each page load (new QR scan = new session)
+let cart = {};
+const save = () => { /* cart is session-only, no persistence needed */ };
+// Clear any leftover cart from a previous session
+try { localStorage.removeItem(CART_KEY); } catch (e) {}
+
+// Header
+document.title = CONFIG.name + " – Digital Menu";
+$("rName").textContent = CONFIG.name;
+$("rDesc").textContent = CONFIG.description;
+$("foot").textContent = CONFIG.name + " • " + CONFIG.tagline;
+$("logo").innerHTML = CONFIG.logoUrl ? `<img src="${esc(CONFIG.logoUrl)}" alt="${esc(CONFIG.name)} logo">` : CONFIG.logoEmoji;
+function showTable() {
+  const chip = $("tableChip");
+  chip.hidden = !table;
+  chip.textContent = table ? "Table " + table : "";
+  $("tableWrap").hidden = !!table;
+}
+
+// Render menu
+function renderMenu() {
+  $("cats").innerHTML = MENU.map((c, i) =>
+    `<button class="cat${i === 0 ? " on" : ""}" type="button" data-cat="${i}">${esc(c.category)}</button>`).join("");
+  $("menu").innerHTML = MENU.map((c, i) => `
+    <section class="sec" id="cat${i}" data-i="${i}">
+      <h2>${esc(c.category)}</h2>
+      <div class="grid">${c.items.map(card).join("")}</div>
+    </section>`).join("");
+  document.querySelectorAll(".thumb img").forEach(im => im.addEventListener("error", () => im.remove()));
+}
+function card(it) {
+  return `<article class="item">
+    <div class="thumb">${esc(it.emoji || "🍽️")}${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : ""}</div>
+    <div class="body">
+      <div class="nm"><h3>${esc(it.name)}</h3><span class="dot ${it.veg ? "veg" : "non"}" title="${it.veg ? "Veg" : "Non-veg"}"></span></div>
+      <p class="desc">${esc(it.desc)}</p>
+      <div class="row"><span class="price">${money(it.price)}</span><span id="ctl-${it.id}"></span></div>
+    </div></article>`;
+}
+function ctl(id) {
+  const q = cart[id] || 0;
+  return q
+    ? `<span class="qty"><button type="button" data-act="dec" data-id="${id}" aria-label="Remove one">−</button><span>${q}</span><button type="button" data-act="inc" data-id="${id}" aria-label="Add one">+</button></span>`
+    : `<button class="add" type="button" data-act="inc" data-id="${id}">Add</button>`;
+}
+function refresh() {
+  Object.keys(byId).forEach(id => { const el = $("ctl-" + id); if (el) el.innerHTML = ctl(id); });
+  const ids = Object.keys(cart);
+  const count = ids.reduce((s, k) => s + cart[k], 0);
+  const total = ids.reduce((s, k) => s + cart[k] * byId[k].price, 0);
+  $("bar").classList.toggle("show", count > 0);
+  $("barCount").textContent = count + (count === 1 ? " item" : " items") + " • View order";
+  $("barTotal").textContent = money(total);
+  $("grand").textContent = money(total);
+  $("place").disabled = count === 0;
+  $("cartList").innerHTML = count
+    ? ids.map(k => `<div class="ci"><div><b>${esc(byId[k].name)}</b><small>${money(byId[k].price)} × ${cart[k]} = ${money(byId[k].price * cart[k])}</small></div>
+        <span class="qty"><button type="button" data-act="dec" data-id="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-act="inc" data-id="${k}" aria-label="Add one">+</button></span></div>`).join("")
+    : `<div class="empty">Your cart is empty.<br>Add something tasty from the menu.</div>`;
+  save();
+  if (!count && $("drawer").classList.contains("show")) closeCart();
+}
+function change(id, d) {
+  const q = (cart[id] || 0) + d;
+  if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, 99);
+  refresh();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (b) return change(b.dataset.id, b.dataset.act === "inc" ? 1 : -1);
+  const c = e.target.closest(".cat");
+  if (c) $("cat" + c.dataset.cat).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+});
+
+// Highlight active category on scroll
+function scrollCatIntoView(btn) {
+  const bar = document.querySelector(".cats-in");
+  if (!bar || !btn) return;
+  const barRect = bar.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  const offset = btnRect.left - barRect.left - (barRect.width / 2) + (btnRect.width / 2);
+  bar.scrollBy({ left: offset, behavior: "smooth" });
+}
+const io = new IntersectionObserver(es => {
+  es.forEach(en => {
+    if (en.isIntersecting) {
+      const catBtns = document.querySelectorAll(".cat");
+      catBtns.forEach(b => b.classList.toggle("on", b.dataset.cat === en.target.dataset.i));
+      scrollCatIntoView(document.querySelector(".cat.on"));
+    }
+  });
+}, {rootMargin: "-30% 0px -60% 0px"});
+
+// Drawer
+function openCart() { showTable(); $("ov").classList.add("show"); $("drawer").classList.add("show"); document.body.style.overflow = "hidden"; $("err").textContent = ""; }
+function closeCart() { $("ov").classList.remove("show"); $("drawer").classList.remove("show"); document.body.style.overflow = ""; }
+$("openCart").onclick = openCart;
+$("closeCart").onclick = closeCart;
+$("ov").onclick = closeCart;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+$("clear").onclick = () => { cart = {}; refresh(); };
+
+// Persist name
+try { $("cName").value = localStorage.getItem("menu_name") || ""; } catch (e) {}
+
+// Place order -> WhatsApp
+$("place").onclick = () => {
+  const ids = Object.keys(cart);
+  if (!ids.length) return;
+  const name = $("cName").value.trim();
+  const note = $("cNote").value.trim();
+  const tbl = table || $("tableIn").value.trim();
+  if (!tbl) { $("err").textContent = "Please enter your table number."; $("tableIn").focus(); return; }
+  if (!name) { $("err").textContent = "Please enter your name."; $("cName").focus(); return; }
+  try { localStorage.setItem("menu_name", name); } catch (e) {}
+  let total = 0;
+  const lines = ids.map((k, n) => {
+    const it = byId[k], sub = it.price * cart[k]; total += sub;
+    return `${n + 1}. ${it.name} x ${cart[k]} = ${CONFIG.currency}${sub}`;
+  });
+  const msg =
+`*New Order – ${CONFIG.name}*
+
+*Table:* ${tbl}
+*Customer:* ${name}
+
+*Items:*
+${lines.join("\n")}
+
+*Total: ${CONFIG.currency}${total}*` + (note ? `\n\n*Special instructions:* ${note}` : "");
+  const url = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+  const w = window.open(url, "_blank");
+  if (!w) location.href = url; // popup blocked fallback
+};
+
+renderMenu();
+document.querySelectorAll(".sec").forEach(s => io.observe(s));
+showTable();
+refresh();
+</script>
+</body>
+</html>
